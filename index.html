@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2e7d32">
+    <title>સાવન સોપારી મેનેજર</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1892/1892751.png">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #f0f4f0;
+        }
+
+        .header {
+            background: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid #2e7d32;
+            color: #2e7d32;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+
+        .navbar {
+            background: #2e7d32;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar button {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            padding: 15px;
+            padding-bottom: 60px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .active-page {
+            display: block;
+        }
+
+        .summary-box {
+            background: #2e7d32;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .today-box {
+            grid-column: span 2;
+            background: #ffeb3b;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #2e7d32;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+            color: #555;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-green {
+            background: #2e7d32;
+        }
+
+        .btn-sell {
+            background: #388e3c;
+        }
+
+        .btn-export {
+            background: #5d4037;
+            padding: 10px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #2e7d32;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 6px solid #2e7d32;
+            position: relative;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .history-item {
+            border-left-color: #388e3c;
+        }
+
+        .del-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            color: #d32f2f;
+            border: 1px solid #d32f2f;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 6px solid #1976d2;
+            position: relative;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .file-preview {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .download-btn {
+            background: #1976d2;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Bill Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .bill-header {
+            text-align: center;
+            border-bottom: 2px dashed #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: #2e7d32;
+        }
+        
+        .bill-header h2 {
+            margin: 0;
+            font-size: 24px;
+            border: none;
+        }
+        
+        .bill-header p {
+            margin: 5px 0 0;
+            font-weight: bold;
+            color: #555;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableBill, #printableBill * {
+                visibility: visible;
+            }
+            #printableBill {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .modal {
+                position: absolute;
+                background: none;
+            }
+            .modal-content {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Bill Modal -->
+    <div id="billModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeBillModal()">&times;</span>
+            <div id="printableBill">
+                <div class="bill-header">
+                    <h2>સાવન સોપારી</h2>
+                    <p>બિલ / રસીદ</p>
+                </div>
+                <div class="bill-details" id="billDetailsContent">
+                    <!-- Bill data goes here -->
+                </div>
+            </div>
+            <div class="bill-actions">
+                <button class="btn btn-green" onclick="printBill()">પ્રિન્ટ કરો (Print)</button>
+                <button class="btn btn-sell" style="background: #25D366; margin-top: 10px;" onclick="shareWhatsAppBill()">WhatsApp પર મોકલો</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>સાવન સોપારી</h1>
+    </div>
+
+    <div class="navbar">
+        <button onclick="showPage('home')">Home</button>
+        <button onclick="showPage('productPage')">Product</button>
+        <button onclick="showPage('pricingPage')">Pricing</button>
+        <button onclick="showPage('prodPage')">Stock In</button>
+        <button onclick="showPage('sellPage')">Sell</button>
+        <button onclick="showPage('uploadPage')">Upload</button>
+        <button onclick="showPage('controlPage')">Control</button>
+        <button onclick="showPage('historyPage')">History</button>
+    </div>
+
+    <div class="container">
+        <div id="home" class="page active-page">
+            <div class="summary-box">
+                <div class="summary-item today-box">આજનો નફો: <br><b id="todayProfitDisplay"
+                        style="font-size: 22px;">₹0</b></div>
+                <div class="summary-item">કુલ નફો: <br><b id="totalProfitDisplay">₹0</b></div>
+                <div class="summary-item">કુલ સ્ટોક: <br><b id="totalItemsDisplay">0</b></div>
+            </div>
+            <h2>📦 સ્ટોક રિપોર્ટ</h2>
+            <button class="btn btn-export" onclick="exportInventory()">Excel Stock ડાઉનલોડ</button>
+            <input type="text" class="search-input" id="stockSearch" placeholder="પ્રોડક્ટ શોધો..."
+                onkeyup="filterStock()">
+            <div id="displayArea">Loading...</div>
+        </div>
+
+        <div id="productPage" class="page">
+            <div class="card">
+                <h2>✨ નવી પ્રોડક્ટ ઉમેરો</h2>
+                <label>પ્રોડક્ટ નામ</label>
+                <input type="text" id="newPName" placeholder="દા.ત. જામનગરી સોપારી">
+
+                <label>બેઝ પ્રાઈસ (ખરીદ ભાવ)</label>
+                <input type="number" id="newPCost" value="0" onchange="calculateMargin()">
+
+                <label>સેલિંગ પ્રાઈસ (વેચાણ ભાવ)</label>
+                <input type="number" id="newPSell" value="0" onchange="calculateMargin()">
+
+                <div id="marginInfo"
+                    style="margin-top: 10px; padding: 10px; background: #e8f5e8; border-radius: 5px; display: none;">
+                    <strong>પ્રોફિટ મારજિન: <span id="marginAmount">₹0</span> (<span
+                            id="marginPercent">0%</span>)</strong>
+                </div>
+
+                <button class="btn btn-green" onclick="registerProduct()">સેવ કરો</button>
+            </div>
+
+            <div class="card">
+                <h2>💰 પ્રાઈસ મેનેજમેન્ટ</h2>
+                <label>પ્રોડક્ટ પસંદ કરો</label>
+                <select id="priceManageSelect" onchange="loadProductPrices()">
+                    <option value="">-- પ્રોડક્ટ પસંદ કરો --</option>
+                </select>
+
+                <div id="priceEditSection" style="display: none;">
+                    <div id="currentPriceInfo"
+                        style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                        <strong>હાલની કિંમત:</strong><br>
+                        બેઝ પ્રાઈસ: ₹<span id="currentBasePrice">0</span><br>
+                        સેલિંગ પ્રાઈસ: ₹<span id="currentSellPrice">0</span><br>
+                        મારજિન: ₹<span id="currentMargin">0</span> (<span id="currentMarginPercent">0%</span>)
+                    </div>
+
+                    <label>નવો બેઝ પ્રાઈસ (ખરીદ ભાવ)</label>
+                    <input type="number" id="editBasePriceInput" onchange="calculateEditMargin()">
+
+                    <label>નવો સેલિંગ પ્રાઈસ (વેચાણ ભાવ)</label>
+                    <input type="number" id="editSellPriceInput" onchange="calculateEditMargin()">
+
+                    <div id="editMarginInfo"
+                        style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px;">
+                        <strong>નવો પ્રોફિટ મારજિન: <span id="editMarginAmount">₹0</span> (<span
+                                id="editMarginPercent">0%</span>)</strong>
+                    </div>
+
+                    <button class="btn btn-sell" onclick="updateProductPrices()">પ્રાઈસ અપડેટ કરો</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pricingPage" class="page">
+            <div class="card">
+                <h2>💰 એડવાન્સ પ્રાઈસિંગ મેનેજમેન્ટ</h2>
+
+                <!-- Price Overview -->
+                <div class="card">
+                    <h3>📊 પ્રાઈસ ઓવરવ્યુ</h3>
+                    <button class="btn btn-export" onclick="generatePriceReport()">પ્રાઈસ રિપોર્ટ ડાઉનલોડ</button>
+                    <div id="priceOverview">Loading price data...</div>
+                </div>
+
+                <!-- Bulk Price Management -->
+                <div class="card">
+                    <h3>🔄 બલ્ક પ્રાઈસ મેનેજમેન્ટ</h3>
+                    <div class="control-grid">
+                        <div>
+                            <label>બધા બેઝ પ્રાઈસ અપડેટ (%)</label>
+                            <input type="number" id="bulkBasePricePercent" placeholder="10 (10% વધારો)">
+                            <button class="btn btn-sell" onclick="bulkUpdateBasePrice()">બેઝ પ્રાઈસ અપડેટ</button>
+                        </div>
+                        <div>
+                            <label>બધા સેલિંગ પ્રાઈસ અપડેટ (%)</label>
+                            <input type="number" id="bulkSellPricePercent" placeholder="10 (10% વધારો)">
+                            <button class="btn btn-green" onclick="bulkUpdateSellPrice()">સેલિંગ પ્રાઈસ અપડેટ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Margin Analysis -->
+                <div class="card">
+                    <h3>📈 મારજિન એનાલિસિસ</h3>
+                    <div class="control-grid">
+                        <button class="btn btn-export" onclick="showLowMarginProducts()">લો મારજિન પ્રોડક્ટ</button>
+                        <button class="btn btn-green" onclick="showHighMarginProducts()">હાઈ મારજિન પ્રોડક્ટ</button>
+                        <button class="btn btn-sell" onclick="calculateAverageMargin()">એવરેજ મારજિન</button>
+                    </div>
+
+                    <div id="marginAnalysis" class="quick-results" style="display: none;">
+                        <h4>મારજિન એનાલિસિસ:</h4>
+                        <div id="marginAnalysisContent"></div>
+                    </div>
+                </div>
+
+                <!-- Price History -->
+                <div class="card">
+                    <h3>📜 પ્રાઈસ હિસ્ટ્રી</h3>
+                    <label>પ્રોડક્ટ પસંદ કરો</label>
+                    <select id="priceHistorySelect">
+                        <option value="">-- પ્રોડક્ટ પસંદ કરો --</option>
+                    </select>
+                    <button class="btn btn-export" onclick="showPriceHistory()">પ્રાઈસ હિસ્ટ્રી જુઓ</button>
+
+                    <div id="priceHistoryArea" style="margin-top: 15px;"></div>
+                </div>
+
+                <!-- Smart Pricing -->
+                <div class="card">
+                    <h3>🤖 સ્માર્ટ પ્રાઈસિંગ</h3>
+                    <label>ટાર્ગેટ પ્રોફિટ મારજિન (%)</label>
+                    <input type="number" id="targetMargin" placeholder="25" value="25">
+
+                    <label>પ્રોડક્ટ પસંદ કરો</label>
+                    <select id="smartPriceSelect">
+                        <option value="">-- પ્રોડક્ટ પસંદ કરો --</option>
+                    </select>
+
+                    <button class="btn btn-green" onclick="calculateSmartPrice()">સ્માર્ટ પ્રાઈસ કેલ્ક્યુલેટ
+                        કરો</button>
+
+                    <div id="smartPriceResult" class="quick-results" style="display: none;">
+                        <h4>સ્માર્ટ પ્રાઈસ સજેશન:</h4>
+                        <div id="smartPriceContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="prodPage" class="page">
+            <div class="card">
+                <h2>🏭 સ્ટોક વધારો (Production)</h2>
+                <label>પ્રોડક્ટ પસંદ કરો</label><select id="prodSelect">
+                    <option>Loading...</option>
+                </select>
+                <label>કેટલી આઈટમ આવી?</label><input type="number" id="addQty" placeholder="0">
+                <button class="btn btn-green" onclick="addStock()">સ્ટોક અપડેટ કરો</button>
+            </div>
+        </div>
+
+        <div id="sellPage" class="page">
+            <div class="card">
+                <h2>🛒 વેચાણ કરો</h2>
+                <label>પ્રોડક્ટ પસંદ કરો</label>
+                <select id="sellSelect" onchange="updatePriceHint()">
+                    <option value="">-- પસંદ કરો --</option>
+                </select>
+
+                <label>ગ્રાહકનું નામ</label>
+                <input type="text" id="custName" placeholder="ગ્રાહકનું નામ">
+
+                <label>વેચાણ ભાવ (બદલી શકાય છે)</label>
+                <input type="number" id="currentSellPrice" placeholder="0">
+
+                <label>જથ્થો (Quantity)</label>
+                <input type="number" id="saleQty" placeholder="0">
+
+                <label>તારીખ (આજની તારીખ માટે ખાલી રાખો)</label>
+                <input type="date" id="saleDate">
+
+                <button class="btn btn-sell" onclick="makeSale()">વેચાણ સેવ કરો</button>
+            </div>
+        </div>
+
+        <div id="uploadPage" class="page">
+            <div class="card">
+                <h2>📁 ફાઈલ અપલોડ કરો</h2>
+                <label>ફાઈલ પસંદ કરો</label>
+                <input type="file" id="fileInput" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">
+
+                <label>ફાઈલનું વર્ણન</label>
+                <input type="text" id="fileDescription" placeholder="આ ફાઈલ વિશે લખો...">
+
+                <label>કેટેગરી</label>
+                <select id="fileCategory">
+                    <option value="invoice">બિલ/ઇન્વોઇસ</option>
+                    <option value="receipt">રસીદ</option>
+                    <option value="product">પ્રોડક્ટ ફોટો</option>
+                    <option value="document">દસ્તાવેજ</option>
+                    <option value="other">અન્ય</option>
+                </select>
+
+                <button class="btn btn-green" onclick="uploadFiles()">અપલોડ કરો</button>
+
+                <div id="uploadProgress" style="display:none; margin-top:15px;">
+                    <div style="background:#e0e0e0; border-radius:10px; overflow:hidden;">
+                        <div id="progressBar" style="background:#2e7d32; height:20px; width:0%; transition:width 0.3s;">
+                        </div>
+                    </div>
+                    <p id="progressText">અપલોડ થઈ રહ્યું છે...</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📂 અપલોડ કરેલી ફાઈલો</h2>
+                <input type="text" class="search-input" id="fileSearch" placeholder="ફાઈલ શોધો..."
+                    onkeyup="filterFiles()">
+                <div id="filesArea">Loading files...</div>
+            </div>
+        </div>
+
+        <div id="controlPage" class="page">
+            <div class="card">
+                <h2>⚙️ કંટ્રોલ પેનલ</h2>
+
+                <!-- Analytics Dashboard -->
+                <div class="card">
+                    <h3>📈 બિઝનેસ એનાલિટિક્સ</h3>
+                    <div class="summary-box">
+                        <div class="summary-item">કુલ પ્રોડક્ટ: <br><b id="totalProducts">0</b></div>
+                        <div class="summary-item">કુલ સેલ્સ: <br><b id="totalSales">0</b></div>
+                        <div class="summary-item">કુલ ફાઈલો: <br><b id="totalFiles">0</b></div>
+                        <div class="summary-item">લો સ્ટોક: <br><b id="lowStockCount">0</b></div>
+                    </div>
+                    <button class="btn btn-export" onclick="generateReport()">વિગતવાર રિપોર્ટ ડાઉનલોડ</button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <h3>⚡ ક્વિક એક્શન્સ</h3>
+                    <div class="control-grid">
+                        <button class="btn btn-export" onclick="findLowStock()">લો સ્ટોક આઈટમ શોધો</button>
+                        <button class="btn btn-green" onclick="calculateTotalValue()">કુલ સ્ટોક વેલ્યુ</button>
+                        <button class="btn btn-sell" onclick="showTopProducts()">ટોપ સેલિંગ પ્રોડક્ટ</button>
+                    </div>
+
+                    <div id="quickResults" class="quick-results" style="display: none;">
+                        <h4>પરિણામ:</h4>
+                        <div id="quickResultsContent"></div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="card">
+                    <h3>📊 ડેટા મેનેજમેન્ટ</h3>
+                    <div class="control-grid">
+                        <button class="btn btn-green" onclick="backupData()">સંપૂર્ણ ડેટા બેકઅપ</button>
+                        <button class="btn btn-sell" onclick="clearOldData()">જૂનો ડેટા સાફ કરો</button>
+                        <button class="btn btn-export" onclick="exportAllData()">Excel એક્સપોર્ટ</button>
+                    </div>
+
+                    <label>ડેટા ઈમ્પોર્ટ (JSON ફાઈલ)</label>
+                    <input type="file" id="importFile" accept=".json">
+                    <button class="btn btn-green" onclick="importData()">ડેટા ઈમ્પોર્ટ કરો</button>
+                </div>
+
+                <!-- Bulk Operations -->
+                <div class="card">
+                    <h3>🔄 બલ્ક ઓપરેશન્સ</h3>
+                    <div class="control-grid">
+                        <button class="btn btn-sell" onclick="resetAllProfits()">બધા પ્રોફિટ રીસેટ</button>
+                        <button class="btn btn-green" onclick="updateAllPrices()">બધા ભાવ 10% વધારો</button>
+                    </div>
+
+                    <label>બલ્ક પ્રાઈસ અપડેટ (%)</label>
+                    <input type="number" id="priceUpdatePercent" placeholder="10 (10% વધારો માટે)">
+                    <button class="btn btn-sell" onclick="bulkPriceUpdate()">બધા ભાવ અપડેટ કરો</button>
+                </div>
+
+                <!-- Advanced Tools -->
+                <div class="card">
+                    <h3>🛠️ એડવાન્સ ટૂલ્સ</h3>
+                    <label>પ્રોડક્ટ નામ બદલો</label>
+                    <input type="text" id="oldProductName" placeholder="જૂનું નામ">
+                    <input type="text" id="newProductName" placeholder="નવું નામ">
+                    <button class="btn btn-green" onclick="renameProduct()">નામ બદલો</button>
+                </div>
+
+                <!-- System Settings -->
+                <div class="card">
+                    <h3>🔧 સિસ્ટમ સેટિંગ્સ</h3>
+                    <label>ડિફોલ્ટ કરન્સી</label>
+                    <select id="defaultCurrency">
+                        <option value="₹">રૂપિયા (₹)</option>
+                        <option value="$">ડોલર ($)</option>
+                        <option value="€">યુરો (€)</option>
+                    </select>
+
+                    <label>ટેક્સ રેટ (%)</label>
+                    <input type="number" id="taxRate" value="18" min="0" max="100">
+
+                    <label>લો સ્ટોક અલર્ટ (જ્યારે સ્ટોક આટલા કરતા ઓછો હોય)</label>
+                    <input type="number" id="lowStockAlert" value="10" min="1">
+
+                    <button class="btn btn-green" onclick="saveSettings()">સેટિંગ્સ સેવ કરો</button>
+                </div>
+
+                <!-- Monthly Profit Management -->
+                <div class="card">
+                    <h3>📅 માસિક પ્રોફિટ મેનેજમેન્ટ</h3>
+                    <div id="monthlyProfitInfo"
+                        style="margin-bottom: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <strong>આ મહિનાનો પ્રોફિટ: ₹<span id="currentMonthProfit">0</span></strong><br>
+                        છેલ્લી રીસેટ તારીખ: <span id="lastResetDate">Never</span>
+                    </div>
+
+                    <label>ઓટો-રીસેટ સક્ષમ કરો</label>
+                    <select id="autoResetEnabled">
+                        <option value="true">હા - દર મહિને ઓટોમેટિક રીસેટ</option>
+                        <option value="false">ના - મેન્યુઅલ રીસેટ</option>
+                    </select>
+
+                    <label>રીસેટ તારીખ (દર મહિને)</label>
+                    <input type="number" id="resetDay" value="1" min="1" max="28" placeholder="1-28">
+
+                    <button class="btn btn-green" onclick="saveMonthlySettings()">સેટિંગ્સ સેવ કરો</button>
+                    <button class="btn btn-sell" onclick="manualMonthlyReset()">હમણાં રીસેટ કરો</button>
+                    <button class="btn btn-export" onclick="downloadMonthlyReport()">આ મહિનાની રિપોર્ટ ડાઉનલોડ</button>
+                </div>
+
+                <!-- Auto Excel Download -->
+                <div class="card">
+                    <h3>📥 ઓટો Excel ડાઉનલોડ</h3>
+                    <label>ઓટો-ડાઉનલોડ સક્ષમ કરો</label>
+                    <select id="autoDownloadEnabled">
+                        <option value="true">હા - દરરોજ ઓટોમેટિક ડાઉનલોડ</option>
+                        <option value="false">ના</option>
+                    </select>
+
+                    <label>ડાઉનલોડ સમય</label>
+                    <input type="time" id="autoDownloadTime" value="23:00">
+
+                    <label>શું ડાઉનલોડ કરવું?</label>
+                    <div style="margin-top: 10px;">
+                        <label style="display: inline-block; margin-right: 15px;">
+                            <input type="checkbox" id="autoDownloadInventory" checked> ઇન્વેન્ટરી
+                        </label>
+                        <label style="display: inline-block; margin-right: 15px;">
+                            <input type="checkbox" id="autoDownloadSales" checked> સેલ્સ
+                        </label>
+                        <label style="display: inline-block;">
+                            <input type="checkbox" id="autoDownloadProfit" checked> પ્રોફિટ રિપોર્ટ
+                        </label>
+                    </div>
+
+                    <button class="btn btn-green" onclick="saveAutoDownloadSettings()">સેટિંગ્સ સેવ કરો</button>
+                    <button class="btn btn-export" onclick="testAutoDownload()">ટેસ્ટ ડાઉનલોડ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="historyPage" class="page">
+            <h2>📜 વેચાણ હિસ્ટ્રી</h2>
+            <button class="btn btn-export" onclick="exportHistory()">Excel History ડાઉનલોડ</button>
+            
+            <label>તારીખ મુજબ શોધો</label>
+            <input type="date" class="search-input" style="margin-top: 5px;" id="historyDate" onchange="filterHistory()">
+            
+            <input type="text" class="search-input" id="historySearch" placeholder="ગ્રાહક કે પ્રોડક્ટ શોધો..."
+                onkeyup="filterHistory()">
+            <div id="historyArea">No records.</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, addDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA50IXvHzjM3HgDhQd4jiChGP3trGcTKcQ",
+            authDomain: "profit-1ee27.firebaseapp.com",
+            projectId: "profit-1ee27",
+            storageBucket: "profit-1ee27.firebasestorage.app",
+            messagingSenderId: "287876046567",
+            appId: "1:287876046567:web:cea16984308ed849cc8c42"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let allInv = [], allHist = [], allFiles = [];
+
+        window.showPage = (id) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(id).classList.add('active-page');
+        };
+
+        // Price Management Functions
+        window.calculateMargin = () => {
+            const basePrice = Number(document.getElementById('newPCost').value) || 0;
+            const sellPrice = Number(document.getElementById('newPSell').value) || 0;
+            const margin = sellPrice - basePrice;
+            const marginPercent = basePrice > 0 ? ((margin / basePrice) * 100).toFixed(1) : 0;
+
+            if (basePrice > 0 && sellPrice > 0) {
+                document.getElementById('marginAmount').innerText = `₹${margin}`;
+                document.getElementById('marginPercent').innerText = `${marginPercent}%`;
+                document.getElementById('marginInfo').style.display = 'block';
+            } else {
+                document.getElementById('marginInfo').style.display = 'none';
+            }
+        };
+
+        window.loadProductPrices = () => {
+            const productName = document.getElementById('priceManageSelect').value;
+            if (!productName) {
+                document.getElementById('priceEditSection').style.display = 'none';
+                return;
+            }
+
+            const product = allInv.find(p => p.productName === productName);
+            if (product) {
+                document.getElementById('currentBasePrice').innerText = product.costPrice;
+                document.getElementById('currentSellPrice').innerText = product.sellPrice;
+
+                const margin = product.sellPrice - product.costPrice;
+                const marginPercent = product.costPrice > 0 ? ((margin / product.costPrice) * 100).toFixed(1) : 0;
+
+                document.getElementById('currentMargin').innerText = margin;
+                document.getElementById('currentMarginPercent').innerText = `${marginPercent}%`;
+
+                document.getElementById('editBasePriceInput').value = product.costPrice;
+                document.getElementById('editSellPriceInput').value = product.sellPrice;
+
+                document.getElementById('priceEditSection').style.display = 'block';
+                calculateEditMargin();
+            }
+        };
+
+        window.calculateEditMargin = () => {
+            const basePrice = Number(document.getElementById('editBasePriceInput').value) || 0;
+            const sellPrice = Number(document.getElementById('editSellPriceInput').value) || 0;
+            const margin = sellPrice - basePrice;
+            const marginPercent = basePrice > 0 ? ((margin / basePrice) * 100).toFixed(1) : 0;
+
+            document.getElementById('editMarginAmount').innerText = `₹${margin}`;
+            document.getElementById('editMarginPercent').innerText = `${marginPercent}%`;
+        };
+
+        window.updateProductPrices = async () => {
+            const productName = document.getElementById('priceManageSelect').value;
+            const newBasePrice = Number(document.getElementById('editBasePriceInput').value);
+            const newSellPrice = Number(document.getElementById('editSellPriceInput').value);
+
+            if (!productName || newBasePrice <= 0 || newSellPrice <= 0) {
+                return alert('બધી વિગત યોગ્ય રીતે ભરો!');
+            }
+
+            if (newSellPrice <= newBasePrice) {
+                return alert('સેલિંગ પ્રાઈસ બેઝ પ્રાઈસ કરતા વધુ હોવો જોઈએ!');
+            }
+
+            try {
+                await updateDoc(doc(db, "inventory", productName), {
+                    costPrice: newBasePrice,
+                    sellPrice: newSellPrice
+                });
+
+                // Save price history
+                await addDoc(collection(db, "price_history"), {
+                    productName: productName,
+                    oldBasePrice: allInv.find(p => p.productName === productName).costPrice,
+                    oldSellPrice: allInv.find(p => p.productName === productName).sellPrice,
+                    newBasePrice: newBasePrice,
+                    newSellPrice: newSellPrice,
+                    updatedAt: new Date()
+                });
+
+                alert('પ્રાઈસ સફળતાપૂર્વક અપડેટ થઈ!');
+                document.getElementById('priceEditSection').style.display = 'none';
+                document.getElementById('priceManageSelect').value = '';
+            } catch (error) {
+                alert('પ્રાઈસ અપડેટ એરર: ' + error.message);
+            }
+        };
+
+        // જ્યારે પ્રોડક્ટ બદલો ત્યારે તેનો સેટ કરેલો ભાવ બતાવો
+        window.updatePriceHint = () => {
+            const name = document.getElementById('sellSelect').value;
+            const item = allInv.find(i => i.productName === name);
+            if (item) document.getElementById('currentSellPrice').value = item.sellPrice;
+        };
+
+        window.registerProduct = async () => {
+            const n = document.getElementById('newPName').value.trim();
+            if (!n) return alert("નામ લખો!");
+            await setDoc(doc(db, "inventory", n), {
+                productName: n,
+                costPrice: Number(document.getElementById('newPCost').value),
+                sellPrice: Number(document.getElementById('newPSell').value),
+                currentStock: 0, totalProfit: 0
+            });
+            alert("સેવ થઈ ગયું!"); showPage('home');
+        };
+
+        window.addStock = async () => {
+            const n = document.getElementById('prodSelect').value;
+            const q = Number(document.getElementById('addQty').value);
+            if (!n || q <= 0) return alert("વિગત ભરો!");
+            const ref = doc(db, "inventory", n);
+            const snap = await getDoc(ref);
+            await updateDoc(ref, { currentStock: snap.data().currentStock + q });
+            alert("સ્ટોક ઉમેરાયો!"); document.getElementById('addQty').value = "";
+        };
+
+        window.makeSale = async () => {
+            const n = document.getElementById('sellSelect').value;
+            const q = Number(document.getElementById('saleQty').value);
+            const sPrice = Number(document.getElementById('currentSellPrice').value); // નવો ભાવ
+            const cust = document.getElementById('custName').value || "Regular";
+            const saleDateInput = document.getElementById('saleDate') ? document.getElementById('saleDate').value : '';
+
+            if (!n || q <= 0 || sPrice <= 0) return alert("બધી વિગત ભરો!");
+
+            const ref = doc(db, "inventory", n);
+            const data = (await getDoc(ref)).data();
+            if (q > data.currentStock) return alert("સ્ટોક ઓછો છે!");
+
+            // નફો = (તમે લખેલો ભાવ - મૂળ ખરીદ ભાવ) * જથ્થો
+            const profit = (sPrice - data.costPrice) * q;
+
+            let saleTimestamp = new Date();
+            if (saleDateInput) {
+                const [year, month, day] = saleDateInput.split('-');
+                saleTimestamp = new Date(year, month - 1, day, new Date().getHours(), new Date().getMinutes());
+            }
+
+            await updateDoc(ref, {
+                currentStock: data.currentStock - q,
+                totalProfit: (data.totalProfit || 0) + profit
+            });
+
+            const newSaleData = {
+                productName: n, customer: cust, soldQty: q,
+                soldAtPrice: sPrice, profitEarned: profit, timestamp: saleTimestamp
+            };
+            await addDoc(collection(db, "sales_history"), newSaleData);
+
+            alert("વેચાણ સેવ થયું!");
+            document.getElementById('saleQty').value = "";
+            if (document.getElementById('saleDate')) document.getElementById('saleDate').value = "";
+            
+            showBill(newSaleData);
+            showPage('historyPage');
+        };
+
+        // Bill Functions
+        let currentBillData = null;
+
+        window.showBill = (saleData) => {
+            currentBillData = saleData;
+            const dt = (saleData.timestamp && saleData.timestamp.toDate) 
+                ? saleData.timestamp.toDate().toLocaleString('en-IN') 
+                : (saleData.timestamp instanceof Date ? saleData.timestamp.toLocaleString('en-IN') : new Date().toLocaleString('en-IN'));
+            
+            const totalAmt = (saleData.soldQty * saleData.soldAtPrice).toLocaleString('en-IN');
+            
+            let html = `
+                <div style="margin-bottom: 15px;">
+                    <strong>ગ્રાહક:</strong> ${saleData.customer || 'Regular'}<br>
+                    <strong>તારીખ:</strong> ${dt}
+                </div>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+                    <tr style="border-bottom: 1px solid #ccc; background: #f9f9f9;">
+                        <th style="text-align: left; padding: 8px;">વિગત</th>
+                        <th style="text-align: center; padding: 8px;">જથ્થો</th>
+                        <th style="text-align: right; padding: 8px;">ભાવ</th>
+                        <th style="text-align: right; padding: 8px;">કુલ</th>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 8px;">${saleData.productName}</td>
+                        <td style="text-align: center; padding: 8px;">${saleData.soldQty}</td>
+                        <td style="text-align: right; padding: 8px;">₹${saleData.soldAtPrice}</td>
+                        <td style="text-align: right; padding: 8px;">₹${totalAmt}</td>
+                    </tr>
+                </table>
+                <div style="text-align: right; font-size: 18px; margin-top: 10px; border-top: 2px solid #2e7d32; padding-top: 10px;">
+                    <strong>કુલ રકમ: ₹${totalAmt}</strong>
+                </div>
+                <div style="text-align: center; margin-top: 25px; font-size: 12px; color: #666;">
+                    આભાર! ફરી પધારશો.
+                </div>
+            `;
+            document.getElementById('billDetailsContent').innerHTML = html;
+            document.getElementById('billModal').style.display = 'block';
+        };
+
+        window.closeBillModal = () => {
+            document.getElementById('billModal').style.display = 'none';
+        };
+
+        window.printBill = () => {
+            window.print();
+        };
+
+        window.shareWhatsAppBill = () => {
+            if (!currentBillData) return;
+            const dt = (currentBillData.timestamp && currentBillData.timestamp.toDate) 
+                ? currentBillData.timestamp.toDate().toLocaleDateString('en-IN') 
+                : (currentBillData.timestamp instanceof Date ? currentBillData.timestamp.toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'));
+            
+            const totalAmt = currentBillData.soldQty * currentBillData.soldAtPrice;
+            
+            let msg = `*સાવન સોપારી - બિલ*\n`;
+            msg += `------------------------\n`;
+            msg += `ગ્રાહક: ${currentBillData.customer || 'Regular'}\n`;
+            msg += `તારીખ: ${dt}\n`;
+            msg += `------------------------\n`;
+            msg += `પ્રોડક્ટ: ${currentBillData.productName}\n`;
+            msg += `જથ્થો: ${currentBillData.soldQty}\n`;
+            msg += `ભાવ: ₹${currentBillData.soldAtPrice}\n`;
+            msg += `------------------------\n`;
+            msg += `*કુલ રકમ: ₹${totalAmt}*\n`;
+            msg += `------------------------\n`;
+            msg += `આભાર! ફરી પધારશો.`;
+            
+            const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        };
+
+        window.showBillFromHistory = (id) => {
+            const sale = allHist.find(h => h.id === id);
+            if (sale) {
+                showBill(sale);
+            }
+        };
+
+        window.deleteProduct = async (n) => { if (confirm(n + " ડીલીટ કરવી છે?")) await deleteDoc(doc(db, "inventory", n)); };
+        window.deleteHistory = async (id) => { if (confirm("રેકોર્ડ કાઢી નાખવો છે?")) await deleteDoc(doc(db, "sales_history", id)); };
+
+        // File Upload Functions
+        window.uploadFiles = async () => {
+            const fileInput = document.getElementById('fileInput');
+            const description = document.getElementById('fileDescription').value || 'No description';
+            const category = document.getElementById('fileCategory').value;
+
+            if (!fileInput.files.length) return alert('ફાઈલ પસંદ કરો!');
+
+            const progressDiv = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+
+            progressDiv.style.display = 'block';
+
+            for (let i = 0; i < fileInput.files.length; i++) {
+                const file = fileInput.files[i];
+                const fileName = `${Date.now()}_${file.name}`;
+                const storageRef = ref(storage, `uploads/${fileName}`);
+
+                try {
+                    progressText.innerText = `અપલોડ થઈ રહ્યું છે... (${i + 1}/${fileInput.files.length})`;
+                    progressBar.style.width = `${((i + 1) / fileInput.files.length) * 100}%`;
+
+                    const snapshot = await uploadBytes(storageRef, file);
+                    const downloadURL = await getDownloadURL(snapshot.ref);
+
+                    await addDoc(collection(db, "uploaded_files"), {
+                        fileName: file.name,
+                        originalName: file.name,
+                        storagePath: fileName,
+                        downloadURL: downloadURL,
+                        fileSize: file.size,
+                        fileType: file.type,
+                        description: description,
+                        category: category,
+                        uploadedAt: new Date()
+                    });
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    alert(`ફાઈલ અપલોડ નહીં થઈ: ${file.name}`);
+                }
+            }
+
+            progressText.innerText = 'અપલોડ પૂર્ણ!';
+            setTimeout(() => {
+                progressDiv.style.display = 'none';
+                progressBar.style.width = '0%';
+            }, 2000);
+
+            fileInput.value = '';
+            document.getElementById('fileDescription').value = '';
+            alert('બધી ફાઈલો અપલોડ થઈ ગઈ!');
+        };
+
+        window.deleteFile = async (id, storagePath) => {
+            if (!confirm('ફાઈલ ડીલીટ કરવી છે?')) return;
+
+            try {
+                await deleteDoc(doc(db, "uploaded_files", id));
+                const storageRef = ref(storage, `uploads/${storagePath}`);
+                await deleteObject(storageRef);
+                alert('ફાઈલ ડીલીટ થઈ ગઈ!');
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('ફાઈલ ડીલીટ નહીં થઈ!');
+            }
+        };
+
+        window.downloadFile = (url, fileName) => {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.target = '_blank';
+            a.click();
+        };
+
+        window.filterFiles = () => {
+            const term = document.getElementById('fileSearch').value.toLowerCase();
+            const area = document.getElementById('filesArea');
+            area.innerHTML = "";
+
+            allFiles.filter(f =>
+                f.fileName.toLowerCase().includes(term) ||
+                f.description.toLowerCase().includes(term) ||
+                f.category.toLowerCase().includes(term)
+            ).forEach(f => {
+                const uploadDate = f.uploadedAt ? f.uploadedAt.toDate().toLocaleString('en-IN') : '';
+                const fileSize = (f.fileSize / 1024).toFixed(1) + ' KB';
+                const isImage = f.fileType && f.fileType.startsWith('image/');
+
+                area.innerHTML += `<div class="file-item">
+                    <span class="del-btn" onclick="deleteFile('${f.id}', '${f.storagePath}')">DEL</span>
+                    <b>${f.fileName}</b>
+                    <div class="file-info">
+                        કેટેગરી: ${f.category} | સાઈઝ: ${fileSize}<br>
+                        વર્ણન: ${f.description}<br>
+                        તારીખ: ${uploadDate}
+                    </div>
+                    ${isImage ? `<img src="${f.downloadURL}" class="file-preview" alt="Preview">` : ''}
+                    <div style="margin-top: 10px;">
+                        <button class="download-btn" onclick="downloadFile('${f.downloadURL}', '${f.fileName}')">ડાઉનલોડ</button>
+                        <button class="download-btn" onclick="window.open('${f.downloadURL}', '_blank')">જુઓ</button>
+                    </div>
+                </div>`;
+            });
+
+            if (allFiles.length === 0) {
+                area.innerHTML = '<p style="text-align:center; color:#666;">કોઈ ફાઈલ નથી</p>';
+            }
+        };
+
+        window.filterStock = () => {
+            const term = document.getElementById('stockSearch').value.toLowerCase();
+            const area = document.getElementById('displayArea');
+            area.innerHTML = "";
+            allInv.filter(i => i.productName.toLowerCase().includes(term)).forEach(d => {
+                area.innerHTML += `<div class="item">
+                <span class="del-btn" onclick="deleteProduct('${d.productName}')">DEL</span>
+                <b>${d.productName}</b><br>સ્ટોક: ${d.currentStock} | નફો: ₹${d.totalProfit || 0}
+            </div>`;
+            });
+        };
+
+        window.filterHistory = () => {
+            const term = document.getElementById('historySearch').value.toLowerCase();
+            const dateStr = document.getElementById('historyDate') ? document.getElementById('historyDate').value : '';
+            const area = document.getElementById('historyArea');
+            area.innerHTML = "";
+            
+            const filtered = allHist.filter(h => {
+                const termMatch = h.productName.toLowerCase().includes(term) || h.customer.toLowerCase().includes(term);
+                let dateMatch = true;
+                if (dateStr && h.timestamp) {
+                    const d = h.timestamp.toDate();
+                    const localDateStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                    dateMatch = (localDateStr === dateStr);
+                }
+                return termMatch && dateMatch;
+            });
+            
+            filtered.forEach(h => {
+                const dt = h.timestamp ? h.timestamp.toDate().toLocaleString('en-IN') : '';
+                area.innerHTML += `<div class="item history-item">
+                <span class="del-btn" onclick="deleteHistory('${h.id}')">X</span>
+                <b>${h.productName}</b> - ${h.customer}<br>Qty: ${h.soldQty} | ભાવ: ₹${h.soldAtPrice || 'N/A'} | નફો: ₹${h.profitEarned}<br><small>${dt}</small>
+                <div style="margin-top: 8px;">
+                    <button class="download-btn" style="background:#2e7d32;" onclick="showBillFromHistory('${h.id}')">બિલ જુઓ</button>
+                </div>
+            </div>`;
+            });
+            
+            if (filtered.length === 0) {
+                area.innerHTML = '<p style="text-align:center; color:#666;">No records found.</p>';
+            }
+        };
+
+        // Advanced Pricing Functions
+        window.generatePriceReport = () => {
+            try {
+                const priceData = allInv.map(item => {
+                    const margin = item.sellPrice - item.costPrice;
+                    const marginPercent = item.costPrice > 0 ? ((margin / item.costPrice) * 100).toFixed(1) : 0;
+                    return {
+                        productName: item.productName,
+                        basePrice: item.costPrice,
+                        sellPrice: item.sellPrice,
+                        margin: margin,
+                        marginPercent: marginPercent,
+                        currentStock: item.currentStock,
+                        totalProfit: item.totalProfit || 0
+                    };
+                });
+
+                const csvContent = "Product Name,Base Price,Sell Price,Margin,Margin %,Stock,Total Profit\n" +
+                    priceData.map(item =>
+                        `${item.productName},${item.basePrice},${item.sellPrice},${item.margin},${item.marginPercent}%,${item.currentStock},${item.totalProfit}`
+                    ).join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `price_report_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+
+                alert('પ્રાઈસ રિપોર્ટ ડાઉનલોડ થઈ!');
+            } catch (error) {
+                alert('રિપોર્ટ એરર: ' + error.message);
+            }
+        };
+
+        window.bulkUpdateBasePrice = async () => {
+            const percent = Number(document.getElementById('bulkBasePricePercent').value);
+            if (!percent || percent === 0) return alert('પર્સેન્ટેજ ભરો!');
+
+            if (!confirm(`બધા પ્રોડક્ટના બેઝ પ્રાઈસ ${percent}% બદલવા છે?`)) return;
+
+            try {
+                const multiplier = 1 + (percent / 100);
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), {
+                        costPrice: Math.round(item.costPrice * multiplier)
+                    })
+                );
+
+                await Promise.all(updatePromises);
+                alert(`બધા બેઝ પ્રાઈસ ${percent}% અપડેટ થયા!`);
+                document.getElementById('bulkBasePricePercent').value = '';
+            } catch (error) {
+                alert('બલ્ક અપડેટ એરર: ' + error.message);
+            }
+        };
+
+        window.bulkUpdateSellPrice = async () => {
+            const percent = Number(document.getElementById('bulkSellPricePercent').value);
+            if (!percent || percent === 0) return alert('પર્સેન્ટેજ ભરો!');
+
+            if (!confirm(`બધા પ્રોડક્ટના સેલિંગ પ્રાઈસ ${percent}% બદલવા છે?`)) return;
+
+            try {
+                const multiplier = 1 + (percent / 100);
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), {
+                        sellPrice: Math.round(item.sellPrice * multiplier)
+                    })
+                );
+
+                await Promise.all(updatePromises);
+                alert(`બધા સેલિંગ પ્રાઈસ ${percent}% અપડેટ થયા!`);
+                document.getElementById('bulkSellPricePercent').value = '';
+            } catch (error) {
+                alert('બલ્ક અપડેટ એરર: ' + error.message);
+            }
+        };
+
+        window.showLowMarginProducts = () => {
+            const lowMarginProducts = allInv.filter(item => {
+                const marginPercent = item.costPrice > 0 ? ((item.sellPrice - item.costPrice) / item.costPrice) * 100 : 0;
+                return marginPercent < 20; // Less than 20% margin
+            }).map(item => {
+                const margin = item.sellPrice - item.costPrice;
+                const marginPercent = item.costPrice > 0 ? ((margin / item.costPrice) * 100).toFixed(1) : 0;
+                return { ...item, margin, marginPercent };
+            });
+
+            const resultsDiv = document.getElementById('marginAnalysis');
+            const contentDiv = document.getElementById('marginAnalysisContent');
+
+            if (lowMarginProducts.length === 0) {
+                contentDiv.innerHTML = '🎉 બધા પ્રોડક્ટમાં સારો મારજિન છે! (20%+)';
+            } else {
+                let html = `<strong>${lowMarginProducts.length} પ્રોડક્ટમાં ઓછો મારજિન (20% કરતા ઓછો):</strong><br>`;
+                lowMarginProducts.forEach(item => {
+                    html += `• ${item.productName}: ${item.marginPercent}% (₹${item.margin})<br>`;
+                });
+                contentDiv.innerHTML = html;
+            }
+
+            resultsDiv.style.display = 'block';
+        };
+
+        window.showHighMarginProducts = () => {
+            const highMarginProducts = allInv.filter(item => {
+                const marginPercent = item.costPrice > 0 ? ((item.sellPrice - item.costPrice) / item.costPrice) * 100 : 0;
+                return marginPercent >= 50; // 50% or more margin
+            }).map(item => {
+                const margin = item.sellPrice - item.costPrice;
+                const marginPercent = item.costPrice > 0 ? ((margin / item.costPrice) * 100).toFixed(1) : 0;
+                return { ...item, margin, marginPercent };
+            }).sort((a, b) => b.marginPercent - a.marginPercent);
+
+            const resultsDiv = document.getElementById('marginAnalysis');
+            const contentDiv = document.getElementById('marginAnalysisContent');
+
+            if (highMarginProducts.length === 0) {
+                contentDiv.innerHTML = 'કોઈ પ્રોડક્ટમાં 50%+ મારજિન નથી';
+            } else {
+                let html = `<strong>${highMarginProducts.length} પ્રોડક્ટમાં ઉચ્ચ મારજિન (50%+):</strong><br>`;
+                highMarginProducts.slice(0, 10).forEach(item => {
+                    html += `• ${item.productName}: ${item.marginPercent}% (₹${item.margin})<br>`;
+                });
+                contentDiv.innerHTML = html;
+            }
+
+            resultsDiv.style.display = 'block';
+        };
+
+        window.calculateAverageMargin = () => {
+            if (allInv.length === 0) {
+                const resultsDiv = document.getElementById('marginAnalysis');
+                const contentDiv = document.getElementById('marginAnalysisContent');
+                contentDiv.innerHTML = 'કોઈ પ્રોડક્ટ નથી';
+                resultsDiv.style.display = 'block';
+                return;
+            }
+
+            const totalMargin = allInv.reduce((sum, item) => {
+                const marginPercent = item.costPrice > 0 ? ((item.sellPrice - item.costPrice) / item.costPrice) * 100 : 0;
+                return sum + marginPercent;
+            }, 0);
+
+            const averageMargin = (totalMargin / allInv.length).toFixed(1);
+            const totalValue = allInv.reduce((sum, item) => sum + (item.currentStock * item.costPrice), 0);
+            const totalSellValue = allInv.reduce((sum, item) => sum + (item.currentStock * item.sellPrice), 0);
+
+            const resultsDiv = document.getElementById('marginAnalysis');
+            const contentDiv = document.getElementById('marginAnalysisContent');
+
+            contentDiv.innerHTML = `
+                <strong>એવરેજ પ્રોફિટ મારજિન: ${averageMargin}%</strong><br>
+                કુલ સ્ટોક વેલ્યુ (બેઝ પ્રાઈસ): ₹${totalValue.toLocaleString()}<br>
+                કુલ સ્ટોક વેલ્યુ (સેલિંગ પ્રાઈસ): ₹${totalSellValue.toLocaleString()}<br>
+                પોટેન્શિયલ પ્રોફિટ: ₹${(totalSellValue - totalValue).toLocaleString()}
+            `;
+
+            resultsDiv.style.display = 'block';
+        };
+
+        window.calculateSmartPrice = () => {
+            const productName = document.getElementById('smartPriceSelect').value;
+            const targetMargin = Number(document.getElementById('targetMargin').value) || 25;
+
+            if (!productName) return alert('પ્રોડક્ટ પસંદ કરો!');
+
+            const product = allInv.find(p => p.productName === productName);
+            if (!product) return alert('પ્રોડક્ટ મળ્યું નથી!');
+
+            const suggestedSellPrice = Math.round(product.costPrice * (1 + targetMargin / 100));
+            const currentMargin = product.costPrice > 0 ? (((product.sellPrice - product.costPrice) / product.costPrice) * 100).toFixed(1) : 0;
+
+            const resultsDiv = document.getElementById('smartPriceResult');
+            const contentDiv = document.getElementById('smartPriceContent');
+
+            contentDiv.innerHTML = `
+                <strong>પ્રોડક્ટ: ${product.productName}</strong><br>
+                હાલનો બેઝ પ્રાઈસ: ₹${product.costPrice}<br>
+                હાલનો સેલિંગ પ્રાઈસ: ₹${product.sellPrice} (${currentMargin}% મારજિન)<br>
+                <br>
+                <strong>સ્માર્ટ સજેશન (${targetMargin}% મારજિન માટે):</strong><br>
+                સજેસ્ટેડ સેલિંગ પ્રાઈસ: ₹${suggestedSellPrice}<br>
+                પ્રાઈસ ડિફરન્સ: ₹${suggestedSellPrice - product.sellPrice} ${suggestedSellPrice > product.sellPrice ? '(વધારો)' : '(ઘટાડો)'}
+            `;
+
+            resultsDiv.style.display = 'block';
+        };
+
+        // Update product selects for pricing
+        function updatePricingSelects() {
+            const priceManageSelect = document.getElementById('priceManageSelect');
+            const priceHistorySelect = document.getElementById('priceHistorySelect');
+            const smartPriceSelect = document.getElementById('smartPriceSelect');
+
+            if (priceManageSelect) {
+                priceManageSelect.innerHTML = '<option value="">-- પ્રોડક્ટ પસંદ કરો --</option>';
+                allInv.forEach(item => {
+                    priceManageSelect.innerHTML += `<option value="${item.productName}">${item.productName}</option>`;
+                });
+            }
+
+            if (priceHistorySelect) {
+                priceHistorySelect.innerHTML = '<option value="">-- પ્રોડક્ટ પસંદ કરો --</option>';
+                allInv.forEach(item => {
+                    priceHistorySelect.innerHTML += `<option value="${item.productName}">${item.productName}</option>`;
+                });
+            }
+
+            if (smartPriceSelect) {
+                smartPriceSelect.innerHTML = '<option value="">-- પ્રોડક્ટ પસંદ કરો --</option>';
+                allInv.forEach(item => {
+                    smartPriceSelect.innerHTML += `<option value="${item.productName}">${item.productName}</option>`;
+                });
+            }
+
+            // Update price overview
+            updatePriceOverview();
+        }
+
+        function updatePriceOverview() {
+            const overviewDiv = document.getElementById('priceOverview');
+            if (!overviewDiv) return;
+
+            if (allInv.length === 0) {
+                overviewDiv.innerHTML = 'કોઈ પ્રોડક્ટ નથી';
+                return;
+            }
+
+            let html = '<div class="control-grid">';
+            allInv.forEach(item => {
+                const margin = item.sellPrice - item.costPrice;
+                const marginPercent = item.costPrice > 0 ? ((margin / item.costPrice) * 100).toFixed(1) : 0;
+                const marginColor = marginPercent < 20 ? '#d32f2f' : marginPercent > 50 ? '#2e7d32' : '#f57c00';
+
+                html += `
+                    <div class="item" style="border-left-color: ${marginColor};">
+                        <strong>${item.productName}</strong><br>
+                        બેઝ: ₹${item.costPrice} | સેલિંગ: ₹${item.sellPrice}<br>
+                        <span style="color: ${marginColor}; font-weight: bold;">
+                            મારજિન: ₹${margin} (${marginPercent}%)
+                        </span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            overviewDiv.innerHTML = html;
+        }
+
+        // Update analytics in control panel
+        function updateAnalytics() {
+            const totalProductsEl = document.getElementById('totalProducts');
+            const totalSalesEl = document.getElementById('totalSales');
+            const totalFilesEl = document.getElementById('totalFiles');
+            const lowStockCountEl = document.getElementById('lowStockCount');
+
+            if (totalProductsEl) totalProductsEl.innerText = allInv.length;
+            if (totalSalesEl) totalSalesEl.innerText = allHist.length;
+            if (totalFilesEl) totalFilesEl.innerText = allFiles.length;
+
+            if (lowStockCountEl) {
+                const lowStockItems = allInv.filter(item => item.currentStock < 10);
+                lowStockCountEl.innerText = lowStockItems.length;
+            }
+        }
+
+        // Control Panel Functions
+        window.generateReport = async () => {
+            try {
+                const lowStockItems = allInv.filter(item => item.currentStock < 10);
+                const totalProfit = allInv.reduce((sum, item) => sum + (item.totalProfit || 0), 0);
+                const totalStockValue = allInv.reduce((sum, item) => sum + (item.currentStock * item.costPrice), 0);
+
+                const topProducts = {};
+                allHist.forEach(sale => {
+                    topProducts[sale.productName] = (topProducts[sale.productName] || 0) + sale.soldQty;
+                });
+
+                const report = {
+                    generatedAt: new Date().toISOString(),
+                    summary: {
+                        totalProducts: allInv.length,
+                        totalSales: allHist.length,
+                        totalFiles: allFiles.length,
+                        totalProfit: totalProfit,
+                        totalStockValue: totalStockValue,
+                        lowStockItems: lowStockItems.length
+                    },
+                    lowStockProducts: lowStockItems.map(item => ({
+                        name: item.productName,
+                        currentStock: item.currentStock,
+                        costPrice: item.costPrice
+                    })),
+                    topSellingProducts: Object.entries(topProducts)
+                        .sort(([, a], [, b]) => b - a)
+                        .slice(0, 10)
+                        .map(([name, qty]) => ({ name, totalSold: qty })),
+                    recentSales: allHist.slice(0, 20).map(sale => ({
+                        product: sale.productName,
+                        customer: sale.customer,
+                        quantity: sale.soldQty,
+                        profit: sale.profitEarned,
+                        date: sale.timestamp ? sale.timestamp.toDate().toLocaleDateString() : 'N/A'
+                    }))
+                };
+
+                const reportStr = JSON.stringify(report, null, 2);
+                const blob = new Blob([reportStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `business_report_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+
+                alert('વિગતવાર રિપોર્ટ ડાઉનલોડ થઈ!');
+            } catch (error) {
+                alert('રિપોર્ટ એરર: ' + error.message);
+            }
+        };
+
+        window.findLowStock = () => {
+            const lowStockItems = allInv.filter(item => item.currentStock < 10);
+            const resultsDiv = document.getElementById('quickResults');
+            const contentDiv = document.getElementById('quickResultsContent');
+
+            if (lowStockItems.length === 0) {
+                contentDiv.innerHTML = '🎉 બધા પ્રોડક્ટમાં પૂરતો સ્ટોક છે!';
+            } else {
+                let html = `<strong>${lowStockItems.length} પ્રોડક્ટમાં ઓછો સ્ટોક:</strong><br>`;
+                lowStockItems.forEach(item => {
+                    html += `• ${item.productName}: ${item.currentStock} બાકી<br>`;
+                });
+                contentDiv.innerHTML = html;
+            }
+
+            resultsDiv.style.display = 'block';
+            updateAnalytics();
+        };
+
+        window.calculateTotalValue = () => {
+            const totalValue = allInv.reduce((sum, item) => sum + (item.currentStock * item.costPrice), 0);
+            const resultsDiv = document.getElementById('quickResults');
+            const contentDiv = document.getElementById('quickResultsContent');
+
+            contentDiv.innerHTML = `<strong>કુલ સ્ટોક વેલ્યુ: ₹${totalValue.toLocaleString()}</strong><br>
+                                   આ તમારા બધા સ્ટોકની કુલ કિંમત છે (કોસ્ટ પ્રાઈસ મુજબ)`;
+            resultsDiv.style.display = 'block';
+        };
+
+        window.showTopProducts = () => {
+            const productSales = {};
+            allHist.forEach(sale => {
+                productSales[sale.productName] = (productSales[sale.productName] || 0) + sale.soldQty;
+            });
+
+            const topProducts = Object.entries(productSales)
+                .sort(([, a], [, b]) => b - a)
+                .slice(0, 5);
+
+            const resultsDiv = document.getElementById('quickResults');
+            const contentDiv = document.getElementById('quickResultsContent');
+
+            if (topProducts.length === 0) {
+                contentDiv.innerHTML = 'હજુ સુધી કોઈ સેલ્સ નથી';
+            } else {
+                let html = '<strong>ટોપ 5 સેલિંગ પ્રોડક્ટ:</strong><br>';
+                topProducts.forEach(([name, qty], index) => {
+                    html += `${index + 1}. ${name}: ${qty} વેચાયા<br>`;
+                });
+                contentDiv.innerHTML = html;
+            }
+
+            resultsDiv.style.display = 'block';
+        };
+
+        window.backupData = async () => {
+            try {
+                const backup = {
+                    inventory: allInv,
+                    sales: allHist,
+                    files: allFiles,
+                    timestamp: new Date().toISOString(),
+                    version: "1.0"
+                };
+
+                const dataStr = JSON.stringify(backup, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `complete_backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+
+                alert('સંપૂર્ણ ડેટા બેકઅપ ડાઉનલોડ થયું!');
+            } catch (error) {
+                alert('બેકઅપ એરર: ' + error.message);
+            }
+        };
+
+        window.clearOldData = async () => {
+            if (!confirm('30 દિવસ જૂનો ડેટા ડીલીટ કરવો છે? આ એક્શન પાછું નહીં થઈ શકે!')) return;
+
+            try {
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+                const oldSalesQuery = query(
+                    collection(db, "sales_history"),
+                    where("timestamp", "<", thirtyDaysAgo)
+                );
+
+                const oldSalesSnapshot = await getDocs(oldSalesQuery);
+                const deletePromises = [];
+
+                oldSalesSnapshot.forEach(doc => {
+                    deletePromises.push(deleteDoc(doc.ref));
+                });
+
+                await Promise.all(deletePromises);
+                alert(`${deletePromises.length} જૂના સેલ્સ રેકોર્ડ ડીલીટ થયા!`);
+            } catch (error) {
+                alert('ડેટા ક્લીન એરર: ' + error.message);
+            }
+        };
+
+        window.exportAllData = () => {
+            try {
+                let csvContent = "=== INVENTORY DATA ===\n";
+                csvContent += "Product Name,Cost Price,Sell Price,Current Stock,Total Profit\n";
+                allInv.forEach(item => {
+                    csvContent += `${item.productName},${item.costPrice},${item.sellPrice},${item.currentStock},${item.totalProfit || 0}\n`;
+                });
+
+                csvContent += "\n=== SALES HISTORY ===\n";
+                csvContent += "Date,Product,Customer,Quantity,Sold Price,Profit\n";
+                allHist.forEach(sale => {
+                    const date = sale.timestamp ? sale.timestamp.toDate().toLocaleDateString() : 'N/A';
+                    csvContent += `${date},${sale.productName},${sale.customer},${sale.soldQty},${sale.soldAtPrice || 'N/A'},${sale.profitEarned}\n`;
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `complete_data_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+
+                alert('બધો ડેટા Excel ફોર્મેટમાં ડાઉનલોડ થયો!');
+            } catch (error) {
+                alert('એક્સપોર્ટ એરર: ' + error.message);
+            }
+        };
+
+        window.resetAllProfits = async () => {
+            if (!confirm('બધા પ્રોડક્ટના પ્રોફિટ 0 કરવા છે? આ એક્શન પાછું નહીં થઈ શકે!')) return;
+
+            try {
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), { totalProfit: 0 })
+                );
+
+                await Promise.all(updatePromises);
+                alert('બધા પ્રોફિટ રીસેટ થયા!');
+            } catch (error) {
+                alert('રીસેટ એરર: ' + error.message);
+            }
+        };
+
+        window.updateAllPrices = async () => {
+            if (!confirm('બધા પ્રોડક્ટના ભાવ 10% વધારવા છે?')) return;
+
+            try {
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), {
+                        sellPrice: Math.round(item.sellPrice * 1.1)
+                    })
+                );
+
+                await Promise.all(updatePromises);
+                alert('બધા ભાવ 10% વધાર્યા!');
+            } catch (error) {
+                alert('પ્રાઈસ અપડેટ એરર: ' + error.message);
+            }
+        };
+
+        window.bulkPriceUpdate = async () => {
+            const percent = Number(document.getElementById('priceUpdatePercent').value);
+            if (!percent || percent === 0) return alert('પર્સેન્ટેજ ભરો!');
+
+            if (!confirm(`બધા પ્રોડક્ટના ભાવ ${percent}% બદલવા છે?`)) return;
+
+            try {
+                const multiplier = 1 + (percent / 100);
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), {
+                        sellPrice: Math.round(item.sellPrice * multiplier),
+                        costPrice: Math.round(item.costPrice * multiplier)
+                    })
+                );
+
+                await Promise.all(updatePromises);
+                alert(`બધા ભાવ ${percent}% અપડેટ થયા!`);
+                document.getElementById('priceUpdatePercent').value = '';
+            } catch (error) {
+                alert('બલ્ક અપડેટ એરર: ' + error.message);
+            }
+        };
+
+        window.renameProduct = async () => {
+            const oldName = document.getElementById('oldProductName').value.trim();
+            const newName = document.getElementById('newProductName').value.trim();
+
+            if (!oldName || !newName) return alert('બંને નામ ભરો!');
+            if (oldName === newName) return alert('નવું નામ અલગ હોવું જોઈએ!');
+
+            try {
+                const oldDoc = await getDoc(doc(db, "inventory", oldName));
+                if (!oldDoc.exists()) return alert('જૂનું પ્રોડક્ટ મળ્યું નથી!');
+
+                const data = oldDoc.data();
+                data.productName = newName;
+
+                await setDoc(doc(db, "inventory", newName), data);
+                await deleteDoc(doc(db, "inventory", oldName));
+
+                alert('પ્રોડક્ટનું નામ બદલાઈ ગયું!');
+                document.getElementById('oldProductName').value = '';
+                document.getElementById('newProductName').value = '';
+            } catch (error) {
+                alert('નામ બદલવામાં એરર: ' + error.message);
+            }
+        };
+
+        window.importData = async () => {
+            const fileInput = document.getElementById('importFile');
+            if (!fileInput.files[0]) return alert('JSON ફાઈલ પસંદ કરો!');
+
+            try {
+                const file = fileInput.files[0];
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                if (data.inventory && Array.isArray(data.inventory)) {
+                    for (const item of data.inventory) {
+                        if (item.productName) {
+                            await setDoc(doc(db, "inventory", item.productName), {
+                                productName: item.productName,
+                                costPrice: item.costPrice || 0,
+                                sellPrice: item.sellPrice || 0,
+                                currentStock: item.currentStock || 0,
+                                totalProfit: item.totalProfit || 0
+                            });
+                        }
+                    }
+                }
+
+                alert('ડેટા સફળતાપૂર્વક ઈમ્પોર્ટ થયો!');
+                fileInput.value = '';
+            } catch (error) {
+                alert('ઈમ્પોર્ટ એરર: ' + error.message);
+            }
+        };
+
+        window.saveSettings = async () => {
+            try {
+                const settings = {
+                    currency: document.getElementById('defaultCurrency').value,
+                    taxRate: Number(document.getElementById('taxRate').value),
+                    lowStockAlert: Number(document.getElementById('lowStockAlert').value),
+                    updatedAt: new Date()
+                };
+
+                await setDoc(doc(db, "settings", "app_config"), settings);
+                alert('સેટિંગ્સ સફળતાપૂર્વક સેવ થઈ!');
+            } catch (error) {
+                alert('સેટિંગ્સ એરર: ' + error.message);
+            }
+        };
+
+        // Monthly Profit Management Functions
+        window.saveMonthlySettings = async () => {
+            try {
+                const settings = {
+                    autoResetEnabled: document.getElementById('autoResetEnabled').value === 'true',
+                    resetDay: Number(document.getElementById('resetDay').value),
+                    updatedAt: new Date()
+                };
+
+                await setDoc(doc(db, "settings", "monthly_profit"), settings);
+                alert('માસિક સેટિંગ્સ સેવ થઈ!');
+
+                if (settings.autoResetEnabled) {
+                    checkAndResetMonthlyProfit();
+                }
+            } catch (error) {
+                alert('સેટિંગ્સ એરર: ' + error.message);
+            }
+        };
+
+        window.manualMonthlyReset = async () => {
+            if (!confirm('આ મહિનાનો પ્રોફિટ રીસેટ કરવો છે? આ એક્શન પાછું નહીં થઈ શકે!')) return;
+
+            try {
+                const currentMonthProfit = allInv.reduce((sum, item) => sum + (item.totalProfit || 0), 0);
+                const monthYear = new Date().toISOString().slice(0, 7);
+
+                await addDoc(collection(db, "monthly_reports"), {
+                    month: monthYear,
+                    totalProfit: currentMonthProfit,
+                    totalProducts: allInv.length,
+                    totalSales: allHist.length,
+                    resetDate: new Date(),
+                    inventorySnapshot: allInv.map(item => ({
+                        productName: item.productName,
+                        profit: item.totalProfit || 0,
+                        stock: item.currentStock
+                    }))
+                });
+
+                const updatePromises = allInv.map(item =>
+                    updateDoc(doc(db, "inventory", item.productName), { totalProfit: 0 })
+                );
+
+                await Promise.all(updatePromises);
+
+                await setDoc(doc(db, "settings", "last_reset"), {
+                    date: new Date(),
+                    profit: currentMonthProfit
+                });
+
+                await downloadMonthlyReport();
+
+                alert(`માસિક પ્રોફિટ રીસેટ થયો! કુલ પ્રોફિટ: ₹${currentMonthProfit}`);
+                updateMonthlyProfitDisplay();
+            } catch (error) {
+                alert('રીસેટ એરર: ' + error.message);
+            }
+        };
+
+        window.downloadMonthlyReport = async () => {
+            try {
+                const currentMonthProfit = allInv.reduce((sum, item) => sum + (item.totalProfit || 0), 0);
+                const monthYear = new Date().toISOString().slice(0, 7);
+
+                const thisMonthStart = new Date();
+                thisMonthStart.setDate(1);
+                thisMonthStart.setHours(0, 0, 0, 0);
+
+                const thisMonthSales = allHist.filter(sale => {
+                    if (!sale.timestamp) return false;
+                    const saleDate = sale.timestamp.toDate();
+                    return saleDate >= thisMonthStart;
+                });
+
+                let csvContent = `=== MONTHLY PROFIT REPORT - ${monthYear} ===\n\n`;
+                csvContent += `Generated: ${new Date().toLocaleString()}\n`;
+                csvContent += `Total Monthly Profit: ₹${currentMonthProfit}\n`;
+                csvContent += `Total Products: ${allInv.length}\n`;
+                csvContent += `Total Sales This Month: ${thisMonthSales.length}\n\n`;
+
+                csvContent += "=== PRODUCT-WISE PROFIT ===\n";
+                csvContent += "Product Name,Current Stock,Total Profit,Base Price,Sell Price\n";
+                allInv.forEach(item => {
+                    csvContent += `${item.productName},${item.currentStock},${item.totalProfit || 0},${item.costPrice},${item.sellPrice}\n`;
+                });
+
+                csvContent += "\n=== THIS MONTH'S SALES ===\n";
+                csvContent += "Date,Product,Customer,Quantity,Price,Profit\n";
+                thisMonthSales.forEach(sale => {
+                    const date = sale.timestamp ? sale.timestamp.toDate().toLocaleDateString() : 'N/A';
+                    csvContent += `${date},${sale.productName},${sale.customer},${sale.soldQty},${sale.soldAtPrice || 'N/A'},${sale.profitEarned}\n`;
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `monthly_report_${monthYear}.csv`;
+                a.click();
+
+                alert('માસિક રિપોર્ટ ડાઉનલોડ થઈ!');
+            } catch (error) {
+                alert('રિપોર્ટ ડાઉનલોડ એરર: ' + error.message);
+            }
+        };
+
+        async function checkAndResetMonthlyProfit() {
+            try {
+                const settingsDoc = await getDoc(doc(db, "settings", "monthly_profit"));
+                if (!settingsDoc.exists()) return;
+
+                const settings = settingsDoc.data();
+                if (!settings.autoResetEnabled) return;
+
+                const lastResetDoc = await getDoc(doc(db, "settings", "last_reset"));
+                const today = new Date();
+                const resetDay = settings.resetDay || 1;
+
+                let shouldReset = false;
+
+                if (!lastResetDoc.exists()) {
+                    shouldReset = today.getDate() === resetDay;
+                } else {
+                    const lastReset = lastResetDoc.data().date.toDate();
+                    const daysSinceReset = Math.floor((today - lastReset) / (1000 * 60 * 60 * 24));
+                    shouldReset = daysSinceReset >= 25 && today.getDate() === resetDay;
+                }
+
+                if (shouldReset) {
+                    await manualMonthlyReset();
+                }
+            } catch (error) {
+                console.error('Auto-reset check error:', error);
+            }
+        }
+
+        async function updateMonthlyProfitDisplay() {
+            try {
+                const currentMonthProfit = allInv.reduce((sum, item) => sum + (item.totalProfit || 0), 0);
+                const profitEl = document.getElementById('currentMonthProfit');
+                if (profitEl) profitEl.innerText = currentMonthProfit.toLocaleString();
+
+                const lastResetDoc = await getDoc(doc(db, "settings", "last_reset"));
+                const dateEl = document.getElementById('lastResetDate');
+                if (dateEl) {
+                    if (lastResetDoc.exists()) {
+                        const lastReset = lastResetDoc.data().date.toDate();
+                        dateEl.innerText = lastReset.toLocaleDateString('en-IN');
+                    } else {
+                        dateEl.innerText = 'Never';
+                    }
+                }
+            } catch (error) {
+                console.error('Update monthly display error:', error);
+            }
+        }
+
+        // Auto Excel Download Functions
+        window.saveAutoDownloadSettings = async () => {
+            try {
+                const settings = {
+                    enabled: document.getElementById('autoDownloadEnabled').value === 'true',
+                    time: document.getElementById('autoDownloadTime').value,
+                    downloadInventory: document.getElementById('autoDownloadInventory').checked,
+                    downloadSales: document.getElementById('autoDownloadSales').checked,
+                    downloadProfit: document.getElementById('autoDownloadProfit').checked,
+                    updatedAt: new Date()
+                };
+
+                await setDoc(doc(db, "settings", "auto_download"), settings);
+                alert('ઓટો-ડાઉનલોડ સેટિંગ્સ સેવ થઈ!');
+
+                if (settings.enabled) {
+                    scheduleAutoDownload();
+                }
+            } catch (error) {
+                alert('સેટિંગ્સ એરર: ' + error.message);
+            }
+        };
+
+        window.testAutoDownload = async () => {
+            await performAutoDownload();
+            alert('ટેસ્ટ ડાઉનલોડ પૂર્ણ!');
+        };
+
+        async function performAutoDownload() {
+            try {
+                const settingsDoc = await getDoc(doc(db, "settings", "auto_download"));
+                if (!settingsDoc.exists()) return;
+
+                const settings = settingsDoc.data();
+                const timestamp = new Date().toISOString().split('T')[0];
+
+                if (settings.downloadInventory) {
+                    let csvContent = "Product Name,Base Price,Sell Price,Current Stock,Total Profit\n";
+                    allInv.forEach(item => {
+                        csvContent += `${item.productName},${item.costPrice},${item.sellPrice},${item.currentStock},${item.totalProfit || 0}\n`;
+                    });
+
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `auto_inventory_${timestamp}.csv`;
+                    a.click();
+                }
+
+                if (settings.downloadSales) {
+                    let csvContent = "Date,Product,Customer,Quantity,Price,Profit\n";
+                    allHist.forEach(sale => {
+                        const date = sale.timestamp ? sale.timestamp.toDate().toLocaleDateString() : 'N/A';
+                        csvContent += `${date},${sale.productName},${sale.customer},${sale.soldQty},${sale.soldAtPrice || 'N/A'},${sale.profitEarned}\n`;
+                    });
+
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `auto_sales_${timestamp}.csv`;
+                    a.click();
+                }
+
+                if (settings.downloadProfit) {
+                    const totalProfit = allInv.reduce((sum, item) => sum + (item.totalProfit || 0), 0);
+                    let csvContent = "=== PROFIT REPORT ===\n";
+                    csvContent += `Date: ${new Date().toLocaleString()}\n`;
+                    csvContent += `Total Profit: ₹${totalProfit}\n\n`;
+                    csvContent += "Product Name,Profit\n";
+                    allInv.forEach(item => {
+                        if (item.totalProfit > 0) {
+                            csvContent += `${item.productName},${item.totalProfit}\n`;
+                        }
+                    });
+
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `auto_profit_${timestamp}.csv`;
+                    a.click();
+                }
+
+                await setDoc(doc(db, "settings", "last_download"), {
+                    date: new Date()
+                });
+
+            } catch (error) {
+                console.error('Auto-download error:', error);
+            }
+        }
+
+        function scheduleAutoDownload() {
+            setInterval(async () => {
+                try {
+                    const settingsDoc = await getDoc(doc(db, "settings", "auto_download"));
+                    if (!settingsDoc.exists()) return;
+
+                    const settings = settingsDoc.data();
+                    if (!settings.enabled) return;
+
+                    const now = new Date();
+                    const [targetHour, targetMinute] = settings.time.split(':').map(Number);
+
+                    if (now.getHours() === targetHour && now.getMinutes() < 60) {
+                        const lastDownloadDoc = await getDoc(doc(db, "settings", "last_download"));
+
+                        if (!lastDownloadDoc.exists() ||
+                            new Date().toDateString() !== lastDownloadDoc.data().date.toDate().toDateString()) {
+                            await performAutoDownload();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Schedule check error:', error);
+                }
+            }, 3600000);
+        }
+
+        async function loadMonthlySettings() {
+            try {
+                const settingsDoc = await getDoc(doc(db, "settings", "monthly_profit"));
+                if (settingsDoc.exists()) {
+                    const settings = settingsDoc.data();
+                    const autoResetEl = document.getElementById('autoResetEnabled');
+                    const resetDayEl = document.getElementById('resetDay');
+                    if (autoResetEl) autoResetEl.value = settings.autoResetEnabled ? 'true' : 'false';
+                    if (resetDayEl) resetDayEl.value = settings.resetDay || 1;
+                }
+
+                const autoDownloadDoc = await getDoc(doc(db, "settings", "auto_download"));
+                if (autoDownloadDoc.exists()) {
+                    const settings = autoDownloadDoc.data();
+                    const enabledEl = document.getElementById('autoDownloadEnabled');
+                    const timeEl = document.getElementById('autoDownloadTime');
+                    const invEl = document.getElementById('autoDownloadInventory');
+                    const salesEl = document.getElementById('autoDownloadSales');
+                    const profitEl = document.getElementById('autoDownloadProfit');
+
+                    if (enabledEl) enabledEl.value = settings.enabled ? 'true' : 'false';
+                    if (timeEl) timeEl.value = settings.time || '23:00';
+                    if (invEl) invEl.checked = settings.downloadInventory !== false;
+                    if (salesEl) salesEl.checked = settings.downloadSales !== false;
+                    if (profitEl) profitEl.checked = settings.downloadProfit !== false;
+
+                    if (settings.enabled) {
+                        scheduleAutoDownload();
+                    }
+                }
+
+                updateMonthlyProfitDisplay();
+
+                const monthlySettingsDoc = await getDoc(doc(db, "settings", "monthly_profit"));
+                if (monthlySettingsDoc.exists() && monthlySettingsDoc.data().autoResetEnabled) {
+                    checkAndResetMonthlyProfit();
+                }
+            } catch (error) {
+                console.error('Load settings error:', error);
+            }
+        }
+
+        // Firebase Listeners
+        onSnapshot(collection(db, "inventory"), (snap) => {
+            allInv = []; let tP = 0, tI = 0;
+            const pSel = document.getElementById('prodSelect');
+            const sSel = document.getElementById('sellSelect');
+            pSel.innerHTML = sSel.innerHTML = '<option value="">-- પસંદ કરો --</option>';
+            snap.forEach(doc => {
+                const d = doc.data(); allInv.push(d);
+                tP += (d.totalProfit || 0); tI += d.currentStock;
+                let opt = `<option value="${d.productName}">${d.productName}</option>`;
+                pSel.innerHTML += opt; sSel.innerHTML += opt;
+            });
+            document.getElementById('totalProfitDisplay').innerText = "₹" + tP;
+            document.getElementById('totalItemsDisplay').innerText = tI;
+            filterStock();
+            updateAnalytics();
+            updatePricingSelects();
+        });
+
+        onSnapshot(query(collection(db, "sales_history"), orderBy("timestamp", "desc")), (snap) => {
+            allHist = []; let todayP = 0; const today = new Date().toDateString();
+            snap.forEach(doc => {
+                const h = doc.data(); allHist.push({ id: doc.id, ...h });
+                if (h.timestamp && h.timestamp.toDate().toDateString() === today) todayP += h.profitEarned;
+            });
+            document.getElementById('todayProfitDisplay').innerText = "₹" + todayP;
+            filterHistory();
+        });
+
+        // Listen for uploaded files
+        onSnapshot(query(collection(db, "uploaded_files"), orderBy("uploadedAt", "desc")), (snap) => {
+            allFiles = [];
+            snap.forEach(doc => {
+                const f = doc.data();
+                allFiles.push({ id: doc.id, ...f });
+            });
+            filterFiles();
+        });
+
+        // Load monthly settings and start schedulers
+        loadMonthlySettings();
+
+        window.exportInventory = () => {
+            let c = "Product,Stock,Profit\n";
+            allInv.forEach(i => c += `${i.productName},${i.currentStock},${i.totalProfit}\n`);
+            download(c, "Stock.csv");
+        };
+
+        window.exportHistory = () => {
+            let c = "Date,Product,Customer,Qty,Price,Profit\n";
+            allHist.forEach(h => {
+                const d = h.timestamp ? h.timestamp.toDate().toLocaleString().replace(/,/g, "") : "";
+                c += `${d},${h.productName},${h.customer},${h.soldQty},${h.soldAtPrice},${h.profitEarned}\n`;
+            });
+            download(c, "Sales.csv");
+        };
+
+        function download(csv, filename) {
+            const b = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(b); a.download = filename; a.click();
+        }
+    </script>
+</body>
+
+</html>
